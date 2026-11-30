@@ -94,6 +94,55 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
     }
   }
 
+  // Match by number, then assign the wording in the order people were entered.
+  const firstExpression = expression.ref.firstNumber
+  const secondExpression = expression.ref.secondNumber
+  const expressionPair = [firstExpression, secondExpression]
+    .sort((a, b) => a - b).join("-")
+
+  let communication = comparePair(
+    "Communication and disagreements", expression.row, expression.row.betweenYou,
+  )
+  let repair = {
+    title: "Apology and rebuilding trust",
+    firstPerspective: expression.row.firstAdjustment,
+    secondPerspective: expression.row.secondAdjustment,
+    betweenYou: "Think of the last misunderstanding you sorted out. Which words helped at the time, and what did the other person do afterwards that helped you trust those words?",
+  }
+
+  if (expressionPair === "3-7" || expressionPair === "1-3") {
+    const quietPair = expressionPair === "3-7"
+    const threeSpeaks = quietPair
+      ? "When someone you care about goes quiet, you may ask another question to show you are still listening."
+      : "You may offer two or three ideas because talking helps you discover which one you like."
+    const partnerSpeaks = quietPair
+      ? "You may want to answer properly. A quiet moment can help you find the words, especially when the subject matters."
+      : "When an idea sounds right to you, you may say yes straight away and be ready to act on it."
+    const threeRepairs = quietPair
+      ? "If you kept asking questions, it may help to say, “I can see I rushed you. I’d still like to hear what you were trying to say.”"
+      : "If your suggestion sounded like a promise, you could say, “I can see why you thought I had agreed. I was still thinking aloud.”"
+    const partnerRepairs = quietPair
+      ? "If you needed a pause, coming back when you said you would can show that the conversation mattered to you."
+      : "If you acted before checking, a simple acknowledgement may help: “I should have asked before I booked. Let’s decide what to do now.”"
+
+    communication = {
+      title: communication.title,
+      firstPerspective: firstExpression === 3 ? threeSpeaks : partnerSpeaks,
+      secondPerspective: secondExpression === 3 ? threeSpeaks : partnerSpeaks,
+      betweenYou: quietPair
+        ? "After a difficult family call, “What happened?” may be an invitation to talk. A second question can arrive before the first answer is ready. Try asking, “Would you like to tell me now, or shall we sit together after dinner?”"
+        : "On Friday evening one of you says, “We could go out on Sunday.” The other starts booking a table. Before either of you makes arrangements, ask, “Is this the plan we both want, or are we still choosing?”",
+    }
+    repair = {
+      title: repair.title,
+      firstPerspective: firstExpression === 3 ? threeRepairs : partnerRepairs,
+      secondPerspective: secondExpression === 3 ? threeRepairs : partnerRepairs,
+      betweenYou: quietPair
+        ? "The repair may happen in two small moments: one person gives the pause they promised, and the other comes back to finish the conversation."
+        : "The next invitation gives you a chance to put the apology into practice. Check with each other before telling anyone else yes.",
+    }
+  }
+
   const characteristics = [
     askBoth("Temper and patience",
       "Think of the last time you lost patience. What did you do, and what helped you settle?",
@@ -104,8 +153,7 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
     askBoth("Affection and closeness",
       "On a busy day, what small gesture makes you feel remembered?",
       "Compare your answers. A message at lunchtime may mean more to one of you than a long call at night."),
-    comparePair("Communication and disagreements", expression.row,
-      "When a conversation gets difficult, how will you say whether you need an answer now or some time to think?"),
+    communication,
     comparePair("Ambition and life priorities", priorities.row,
       "If one of you receives a job offer in another city, each name one opportunity you would gain and one thing you would miss."),
     askBoth("Decisions and independence",
@@ -125,9 +173,7 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
     askBoth("Money and security",
       "What would help you feel financially secure while keeping up your own commitments?",
       "Before choosing a home, discuss a monthly amount each of you feels comfortable with, including what you already contribute to family."),
-    askBoth("Apology and rebuilding trust",
-      "After someone hurts you, what helps you believe they have understood what went wrong?",
-      "If one of you agreed to a visit without asking, what would put it right today? What would you want to happen differently next time?"),
+    repair,
   ]
 
   const gridOrder = [4, 9, 2, 3, 5, 7, 8, 1, 6] as const
