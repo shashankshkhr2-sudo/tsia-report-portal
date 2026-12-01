@@ -1,4 +1,5 @@
 import "server-only"
+import { applyMarriagePersonalGrids } from "./compatibility-marriage-personal-grid"
 import { marriageBirthDay } from "./compatibility-birth-day"
 import { PERSONAL_COMPATIBILITY_REPORT_VERSION, type PersonalCompatibilityReport } from "./compatibility-personal-report-contract"
 import { buildPersonalCompatibilityEvidence, type PersonalCompatibilityInput } from "./compatibility-personal-evidence"
@@ -227,7 +228,7 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
       description: "Before marriage, it helps to talk about the life you want to share. Use this reading to compare what matters to each of you, then try the discussion question together.",
     },
     interactions,
-    marriageComparison: { numbers, characteristics },
+    marriageComparison: { numbers, characteristics: applyMarriagePersonalGrids(characteristics, facts) },
     marriageGrid,
     sharedPotential: potential.items,
     conclusion: {

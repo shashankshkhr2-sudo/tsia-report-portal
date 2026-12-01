@@ -32,6 +32,8 @@ export type CompatibilitySharedPotential = {
 }
 
 export type MarriageComparisonCard = {
+  gridBasis?: { first: string; second: string }
+  discussionQuestion?: string
   title: string
   firstPerspective: string
   secondPerspective: string

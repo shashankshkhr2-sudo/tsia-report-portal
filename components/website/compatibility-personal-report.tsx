@@ -118,7 +118,7 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
         <h2 className={heading}>How you may experience married life</h2>
         {report.marriageComparison.characteristics.map(row => <article key={row.title} className={panel}>
           <h3 className="font-serif text-xl text-[#64263B]">{row.title}</h3>
-          {row.firstPerspective === row.secondPerspective
+          {!row.gridBasis && row.firstPerspective === row.secondPerspective
             ? <div className="mt-4">
                 <h4 className="font-semibold">For each of you</h4>
                 <p className="mt-1 leading-7">{row.firstPerspective}</p>
@@ -131,6 +131,15 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
             <h4 className="font-semibold text-[#704D25]">Between you</h4>
             <p className="mt-1 leading-7">{row.betweenYou}</p>
           </div>
+          {row.discussionQuestion && <div className="mt-4">
+            <h4 className="font-semibold text-[#64263B]">Ask each other</h4>
+            <p className="mt-1 leading-7">{row.discussionQuestion}</p>
+          </div>}
+          {row.gridBasis && <details className="mt-4 text-sm leading-6">
+            <summary className="cursor-pointer font-semibold text-[#69574E]">What shaped this reading</summary>
+            <p className="mt-2"><strong>{first.name}</strong> · {row.gridBasis.first}</p>
+            <p className="mt-1"><strong>{second.name}</strong> · {row.gridBasis.second}</p>
+          </details>}
         </article>)}
       </section>
     </>}
