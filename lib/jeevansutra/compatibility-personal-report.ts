@@ -1,4 +1,5 @@
 import "server-only"
+import { marriageBirthDay } from "./compatibility-birth-day"
 import { PERSONAL_COMPATIBILITY_REPORT_VERSION, type PersonalCompatibilityReport } from "./compatibility-personal-report-contract"
 import { buildPersonalCompatibilityEvidence, type PersonalCompatibilityInput } from "./compatibility-personal-evidence"
 import { buildPersonalPortrait } from "./compatibility-personal-portrait"
@@ -68,6 +69,10 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
     { title: "Communication Number · How you express yourself", match: expression },
   ].map(({ title, match }) => ({
     title,
+    ...(match === everyday ? { birthDays: {
+      first: marriageBirthDay(facts.individuals[0].mulank.compound),
+      second: marriageBirthDay(facts.individuals[1].mulank.compound),
+    } } : {}),
     firstNumber: match.ref.firstNumber,
     secondNumber: match.ref.secondNumber,
     firstPerspective: match.row.firstPerspective,

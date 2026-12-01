@@ -38,7 +38,10 @@ export type MarriageComparisonCard = {
   betweenYou: string
 }
 
+type MarriageBirthDay = { day: number; reading: string | null }
+
 export type MarriageNumberComparison = MarriageComparisonCard & {
+  birthDays?: { first: MarriageBirthDay; second: MarriageBirthDay }
   firstNumber: number
   secondNumber: number
 }

@@ -93,17 +93,22 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
         <h2 className={heading}>Your numbers, side by side</h2>
         {report.marriageComparison.numbers.map(row => <article key={row.title} className={panel}>
           <h3 className="font-serif text-xl text-[#64263B]">{row.title}</h3>
-          <div className="mt-4 grid grid-cols-2 gap-4">
-            <div className="min-w-0">
-              <p className="break-words font-semibold">{first.name}</p>
-              <p className="my-2 font-serif text-3xl text-[#64263B]">{row.firstNumber}</p>
-              <p className="leading-7">{row.firstPerspective}</p>
-            </div>
-            <div className="min-w-0 border-l border-[#DCC9A8] pl-4">
-              <p className="break-words font-semibold">{second.name}</p>
-              <p className="my-2 font-serif text-3xl text-[#64263B]">{row.secondNumber}</p>
-              <p className="leading-7">{row.secondPerspective}</p>
-            </div>
+          {row.birthDays && row.firstPerspective === row.secondPerspective &&
+            <p className="mt-3 leading-7"><strong>Your shared swabhav.</strong> {row.firstPerspective}</p>}
+          <div className="mt-4 grid gap-4 sm:grid-cols-2">
+            {(["first", "second"] as const).map(side => {
+              const isFirst = side === "first"
+              const root = isFirst ? row.firstNumber : row.secondNumber
+              const birthDay = row.birthDays?.[side]
+              return <div key={side} className="min-w-0">
+                <p className="break-words font-semibold">{isFirst ? first.name : second.name}</p>
+                <p className="my-2 font-serif text-3xl text-[#64263B]">{birthDay && birthDay.day !== root ? birthDay.day + "/" + root : root}</p>
+                {birthDay && <p className="mb-2 text-sm text-[#69574E]">Birth day {birthDay.day} · Mulank {root}</p>}
+                {(!birthDay || row.firstPerspective !== row.secondPerspective) &&
+                  <p className="leading-7">{isFirst ? row.firstPerspective : row.secondPerspective}</p>}
+                {birthDay?.reading && <p className="mt-2 leading-7">{birthDay.reading}</p>}
+              </div>
+            })}
           </div>
           <h4 className="mt-5 font-semibold text-[#815020]">Between you</h4>
           <p className="mt-1 leading-7">{row.betweenYou}</p>
