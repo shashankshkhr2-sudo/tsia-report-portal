@@ -1,3 +1,4 @@
+import { GrahaContext } from "./compatibility-graha-context"
 import type { PersonalCompatibilityReport } from "@/lib/jeevansutra/compatibility-personal-report-contract"
 
 const jointMarriageThemes: Record<number, {
@@ -112,6 +113,7 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
           </div>
           <h4 className="mt-5 font-semibold text-[#815020]">Between you</h4>
           <p className="mt-1 leading-7">{row.betweenYou}</p>
+          <GrahaContext first={row.firstNumber} second={row.secondNumber} />
         </article>)}
       </section>
       <section className="space-y-4">
