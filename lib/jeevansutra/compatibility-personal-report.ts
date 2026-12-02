@@ -1,4 +1,5 @@
 import "server-only"
+import { sharedNumberReading } from "./compatibility-shared-number"
 import { applyMarriagePersonalGrids } from "./compatibility-marriage-personal-grid"
 import { marriageBirthDay } from "./compatibility-birth-day"
 import { PERSONAL_COMPATIBILITY_REPORT_VERSION, type PersonalCompatibilityReport } from "./compatibility-personal-report-contract"
@@ -78,6 +79,9 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
     secondNumber: match.ref.secondNumber,
     firstPerspective: match.row.firstPerspective,
     secondPerspective: match.row.secondPerspective,
+    ...(match.ref.firstNumber === match.ref.secondNumber
+      ? sharedNumberReading(match.ref.role, facts.individuals, match.row.firstPerspective)
+      : {}),
     betweenYou: match.row.betweenYou,
   }))
 

@@ -43,6 +43,7 @@ export type MarriageComparisonCard = {
 type MarriageBirthDay = { day: number; reading: string | null }
 
 export type MarriageNumberComparison = MarriageComparisonCard & {
+  sharedReading?: string
   birthDays?: { first: MarriageBirthDay; second: MarriageBirthDay }
   firstNumber: number
   secondNumber: number

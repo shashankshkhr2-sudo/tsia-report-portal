@@ -94,7 +94,10 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
         <h2 className={heading}>Your numbers, side by side</h2>
         {report.marriageComparison.numbers.map(row => <article key={row.title} className={panel}>
           <h3 className="font-serif text-xl text-[#64263B]">{row.title}</h3>
-          {row.birthDays && row.firstPerspective === row.secondPerspective &&
+          {row.sharedReading && <p className="mt-3 leading-7"><strong>What you share.</strong> {row.sharedReading}</p>}
+          {row.sharedReading && row.birthDays?.first.reading && row.birthDays.first.day === row.birthDays.second.day &&
+            <p className="mt-2 leading-7">{row.birthDays.first.reading}</p>}
+          {!row.sharedReading && row.birthDays && row.firstPerspective === row.secondPerspective &&
             <p className="mt-3 leading-7"><strong>Your shared swabhav.</strong> {row.firstPerspective}</p>}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             {(["first", "second"] as const).map(side => {
@@ -105,9 +108,9 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
                 <p className="break-words font-semibold">{isFirst ? first.name : second.name}</p>
                 <p className="my-2 font-serif text-3xl text-[#64263B]">{birthDay && birthDay.day !== root ? birthDay.day + "/" + root : root}</p>
                 {birthDay && <p className="mb-2 text-sm text-[#69574E]">Birth day {birthDay.day} · Mulank {root}</p>}
-                {(!birthDay || row.firstPerspective !== row.secondPerspective) &&
+                {(row.sharedReading ? (isFirst ? row.firstPerspective : row.secondPerspective) : !birthDay || row.firstPerspective !== row.secondPerspective) &&
                   <p className="leading-7">{isFirst ? row.firstPerspective : row.secondPerspective}</p>}
-                {birthDay?.reading && <p className="mt-2 leading-7">{birthDay.reading}</p>}
+                {birthDay?.reading && !(row.sharedReading && row.birthDays?.first.day === row.birthDays?.second.day) && <p className="mt-2 leading-7">{birthDay.reading}</p>}
               </div>
             })}
           </div>
