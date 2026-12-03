@@ -123,15 +123,10 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
         <h2 className={heading}>How you may experience married life</h2>
         {report.marriageComparison.characteristics.map(row => <article key={row.title} className={panel}>
           <h3 className="font-serif text-xl text-[#64263B]">{row.title}</h3>
-          {row.firstPerspective === row.secondPerspective
-            ? <div className="mt-4">
-                <h4 className="font-semibold">For each of you</h4>
-                <p className="mt-1 leading-7">{row.firstPerspective}</p>
-              </div>
-            : <dl className="mt-4 grid grid-cols-2 gap-4">
-                <div className="min-w-0"><dt className="break-words font-semibold">{first.name}</dt><dd className="mt-1 leading-7">{row.firstPerspective}</dd></div>
-                <div className="min-w-0 border-l border-[#DCC9A8] pl-4"><dt className="break-words font-semibold">{second.name}</dt><dd className="mt-1 leading-7">{row.secondPerspective}</dd></div>
-              </dl>}
+          <dl className="mt-4 grid gap-4 sm:grid-cols-2">
+            <div className="min-w-0"><dt className="break-words font-semibold">{first.name}</dt><dd className="mt-1 leading-7">{row.firstPerspective}</dd></div>
+            <div className="min-w-0 border-t border-[#DCC9A8] pt-4 sm:border-l sm:border-t-0 sm:pl-4 sm:pt-0"><dt className="break-words font-semibold">{second.name}</dt><dd className="mt-1 leading-7">{row.secondPerspective}</dd></div>
+          </dl>
           <div className="mt-4 rounded-xl bg-[#F8F1E2] p-4">
             <h4 className="font-semibold text-[#704D25]">Between you</h4>
             <p className="mt-1 leading-7">{row.betweenYou}</p>
