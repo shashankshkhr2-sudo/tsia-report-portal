@@ -215,6 +215,57 @@ const topics: Record<string, Topic> = {
   }
 }
 
+const temperBlends: Record<string, string> = {
+  "2-3": "You may start explaining what upset you, then lose your train of thought if the reply sounds sharp. A softer tone can help you finish what you wanted to say.",
+  "2-9": "When something goes wrong, you may want to fix it quickly. Even a sensible suggestion can be hard to hear if it sounds like blame.",
+  "3-9": "You may want to explain why something bothered you and sort it out there and then. It can be frustrating when the discussion ends before you have agreed what to do.",
+  "2-3-9": "When a plan goes wrong, you may have plenty to say and want a quick decision. If voices rise, a quiet acknowledgement can help you get back to the decision together.",
+}
+
+function temperReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, topic: Topic) {
+  const counts = facts.individuals[index].loShu.counts
+  const peak = Math.max(...topic.options.map(option => counts[option.digit]))
+  const leaders = topic.options.filter(option => peak > 0 && counts[option.digit] === peak)
+  const digits = leaders.map(option => option.digit).sort((a, b) => a - b)
+  const lines = facts.patterns.filter(line =>
+    (index === 0 ? line.firstComplete : line.secondComplete) &&
+    line.required.some(digit => digits.includes(digit))
+  )
+  const basis = topic.options.map(({ digit }) => digit + " × " + counts[digit]).join(", ")
+  const needs = new Intl.ListFormat("en-IN").format(leaders.map(option =>
+    option.digit === 3 ? "time to finish speaking" : option.digit === 2 ? "a gentler tone" : "a clear next step"
+  ))
+  return {
+    needs,
+    reading: temperBlends[digits.join("-")] ?? leaders[0]?.reading ??
+      "This grid gives no clear preference for what helps when patience runs thin.",
+    basis: "Personal grid counts: " + basis + "." + (lines.length
+      ? " Complete personal lines through the leading digits: " +
+        lines.map(line => line.required.join("–")).join(", ") + "."
+      : ""),
+  }
+}
+
+function temperCard(card: MarriageComparisonCard, facts: PersonalCompatibilityEvidence, topic: Topic) {
+  const first = temperReading(facts, 0, topic)
+  const second = temperReading(facts, 1, topic)
+  const needs = [first, second].flatMap((person, index) => person.needs
+    ? [facts.individuals[index].input.fullName + " may appreciate " + person.needs]
+    : [])
+  let betweenYou = "Think of a time you were running late together. Each of you can describe what helped in those first few minutes."
+  if (first.needs && first.needs === second.needs) {
+    betweenYou = "When you are running late, you may both want " + first.needs +
+      ". Give each other a turn to say what would help before the frustration builds."
+  } else if (needs.length) {
+    betweenYou = "Suppose you are already late for a family visit. " + needs.join(". ") +
+      ". A quick check before responding can help you find out what your partner needs in that moment."
+  }
+  return {
+    ...card, firstPerspective: first.reading, secondPerspective: second.reading, betweenYou,
+    gridBasis: { first: first.basis, second: second.basis }, discussionQuestion: topic.question,
+  }
+}
+
 function personalReading(
   facts: PersonalCompatibilityEvidence,
   personIndex: 0 | 1,
@@ -256,6 +307,7 @@ export function applyMarriagePersonalGrids(
   return cards.map(card => {
     const topic = topics[card.title]
     if (!topic) return card
+    if (card.title === "Temper and patience") return temperCard(card, facts, topic)
     const first = personalReading(facts, 0, topic)
     const second = personalReading(facts, 1, topic)
     function perspective(existing: string, reading: string) {
