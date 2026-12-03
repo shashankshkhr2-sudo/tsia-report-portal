@@ -3,7 +3,9 @@ import type { MarriageComparisonCard } from "./compatibility-personal-report-con
 import type { NumerologyDigit } from "@/lib/numerology/types"
 
 type Topic = {
-  options: { digit: NumerologyDigit; reading: string }[]
+  options: { digit: NumerologyDigit; reading: string; need: string }[]
+  scenario: string
+  blends: Record<string, string>
   question: string
 }
 
@@ -13,216 +15,329 @@ const topics: Record<string, Topic> = {
     "options": [
       {
         "digit": 3,
-        "reading": "When something upsets you, you may want enough time to finish explaining what happened. Being heard can make it easier to listen in turn."
+        "reading": "When something upsets you, you may want enough time to finish explaining what happened. Being heard can make it easier to listen in turn.",
+        "need": "time to finish speaking"
       },
       {
         "digit": 2,
-        "reading": "In a tense moment, you may notice the tone of a reply before you take in the words. A gentle acknowledgement may help you stay in the conversation."
+        "reading": "In a tense moment, you may notice the tone of a reply before you take in the words. A gentle acknowledgement may help you stay in the conversation.",
+        "need": "a gentler tone"
       },
       {
         "digit": 9,
-        "reading": "When something feels important, you may want it dealt with straight away. Naming the one thing that upset you can help your partner understand the urgency."
+        "reading": "When something feels important, you may want it dealt with straight away. Naming the one thing that upset you can help your partner understand the urgency.",
+        "need": "a clear next step"
       }
     ],
-    "question": "When you are beginning to lose patience, what could I do in that moment that would help?"
+    "question": "When you are beginning to lose patience, what could I do in that moment that would help?",
+    "scenario": "Suppose you are already late for a family visit.",
+    "blends": {
+      "2-3": "You may start explaining what upset you, then lose your train of thought if the reply sounds sharp. A softer tone can help you finish what you wanted to say.",
+      "2-9": "When something goes wrong, you may want to fix it quickly. Even a sensible suggestion can be hard to hear if it sounds like blame.",
+      "3-9": "You may want to explain why something bothered you and sort it out there and then. It can be frustrating when the discussion ends before you have agreed what to do.",
+      "2-3-9": "When a plan goes wrong, you may have plenty to say and want a quick decision. If voices rise, a quiet acknowledgement can help you get back to the decision together."
+    }
   },
   "Handling pressure and uncertainty": {
     "options": [
       {
         "digit": 5,
-        "reading": "When a plan falls through, you may settle more easily once you can see another workable option."
+        "reading": "When a plan falls through, you may settle more easily once you can see another workable option.",
+        "need": "another route"
       },
       {
         "digit": 4,
-        "reading": "When several things change at once, knowing the next time, place or task may help you regain your footing."
+        "reading": "When several things change at once, knowing the next time, place or task may help you regain your footing.",
+        "need": "a definite next step"
       },
       {
         "digit": 7,
-        "reading": "When news comes suddenly, you may want a quiet moment to understand it before discussing what to do."
+        "reading": "When news comes suddenly, you may want a quiet moment to understand it before discussing what to do.",
+        "need": "a moment to take in the news"
       }
     ],
-    "question": "Think of a difficult day you had recently. What kind of help actually made it easier?"
+    "question": "Think of a difficult day you had recently. What kind of help actually made it easier?",
+    "scenario": "Suppose your train is cancelled on the way to a family event.",
+    "blends": {
+      "4-5": "You may start looking for another train and settle once you know its departure time.",
+      "5-7": "You may need a minute to take in the news before you can think of another way there.",
+      "4-7": "You may want to check exactly what has changed before you decide what to do.",
+      "4-5-7": "A minute to take in the news, compare routes and agree a departure time may help you feel ready again."
+    }
   },
   "Affection and closeness": {
     "options": [
       {
         "digit": 2,
-        "reading": "You may notice a small change in your partner’s mood and show affection by asking about it later, when there is time to talk."
+        "reading": "You may notice a small change in your partner’s mood and show affection by asking about it later, when there is time to talk.",
+        "need": "a gentle check-in"
       },
       {
         "digit": 6,
-        "reading": "You may show affection by remembering what would make an ordinary day easier, such as keeping dinner ready after a late journey."
+        "reading": "You may show affection by remembering what would make an ordinary day easier, such as keeping dinner ready after a late journey.",
+        "need": "practical help"
       },
       {
         "digit": 3,
-        "reading": "Sharing a story, a joke or something you saw during the day may be one of your ways of saying you were thinking of your partner."
+        "reading": "Sharing a story, a joke or something you saw during the day may be one of your ways of saying you were thinking of your partner.",
+        "need": "a little conversation"
       }
     ],
-    "question": "Which small gesture of mine has made you feel particularly cared for?"
+    "question": "Which small gesture of mine has made you feel particularly cared for?",
+    "scenario": "Picture coming home after a tiring day.",
+    "blends": {
+      "2-6": "You may notice a tired face and quietly put dinner on before asking how the day went.",
+      "2-3": "You may remember something your partner mentioned that morning and ask how it turned out.",
+      "3-6": "You may put the kettle on and sit down for a chat. Doing both can be your way of making time for someone.",
+      "2-3-6": "You may notice the mood at home, take one job off your partner’s hands and stay close enough for a chat."
+    }
   },
   "Communication and disagreements": {
     "options": [
       {
         "digit": 3,
-        "reading": "Saying an idea aloud may help you decide what you mean. During a disagreement, a little time to finish the thought may matter."
+        "reading": "Saying an idea aloud may help you decide what you mean. During a disagreement, a little time to finish the thought may matter.",
+        "need": "room to think aloud"
       },
       {
         "digit": 7,
-        "reading": "You may prefer to think before answering a sensitive point. Telling your partner when you will come back to it can make the pause easier."
+        "reading": "You may prefer to think before answering a sensitive point. Telling your partner when you will come back to it can make the pause easier.",
+        "need": "time to reflect"
       },
       {
         "digit": 1,
-        "reading": "Once your view is clear, you may want to say it directly. Leaving a little space after that can help the other person explain their side."
+        "reading": "Once your view is clear, you may want to say it directly. Leaving a little space after that can help the other person explain their side.",
+        "need": "a clear answer"
       }
     ],
-    "question": "How can I tell when you are still thinking aloud and when you have reached a decision?"
+    "question": "How can I tell when you are still thinking aloud and when you have reached a decision?",
+    "scenario": "",
+    "blends": {
+      "3-7": "You may want to talk through the first part of a disagreement and come back to the harder part once you have thought it over.",
+      "1-3": "You may explore several ideas aloud before stating quite firmly which one you prefer.",
+      "1-7": "You may go quiet while you work out your position, then give a short, clear answer.",
+      "1-3-7": "You may talk through the options, take a little time alone and come back ready to say where you stand."
+    }
   },
   "Ambition and life priorities": {
     "options": [
       {
         "digit": 1,
-        "reading": "When a new opportunity comes up, being able to choose your own direction may matter. Bringing your partner in early can give both of you a say."
+        "reading": "When a new opportunity comes up, being able to choose your own direction may matter. Bringing your partner in early can give both of you a say.",
+        "need": "freedom to choose a direction"
       },
       {
         "digit": 3,
-        "reading": "Time to learn, practise an interest or share an idea may be an important part of the future you picture."
+        "reading": "Time to learn, practise an interest or share an idea may be an important part of the future you picture.",
+        "need": "room to learn"
       },
       {
         "digit": 8,
-        "reading": "You may look at a long-term opportunity by asking what it would take to carry it through alongside your existing responsibilities."
+        "reading": "You may look at a long-term opportunity by asking what it would take to carry it through alongside your existing responsibilities.",
+        "need": "a workable long-term plan"
       }
     ],
-    "question": "Which goal would you want us to make room for during our first year together?"
+    "question": "Which goal would you want us to make room for during our first year together?",
+    "scenario": "",
+    "blends": {
+      "1-3": "You may enjoy choosing a course or project yourself, especially when it gives you something new to learn.",
+      "1-8": "An opportunity may appeal to you when you can shape it yourself and see how to carry it through.",
+      "3-8": "You may get excited about a course, then open your diary to see how you could actually attend.",
+      "1-3-8": "You may want to choose what you learn next and work out how to fit it around the promises you have already made."
+    }
   },
   "Decisions and independence": {
     "options": [
       {
         "digit": 1,
-        "reading": "You may be comfortable making a start when everyone is waiting for an answer. It can help to check whose time your answer also commits."
+        "reading": "You may be comfortable making a start when everyone is waiting for an answer. It can help to check whose time your answer also commits.",
+        "need": "a say in the decision"
       },
       {
         "digit": 7,
-        "reading": "You may want to form your own view before hearing what everyone else thinks, especially on a family decision."
+        "reading": "You may want to form your own view before hearing what everyone else thinks, especially on a family decision.",
+        "need": "time to form a view"
       },
       {
         "digit": 2,
-        "reading": "You may listen carefully to what others want before speaking. Having a private moment together may make your own preference easier to express."
+        "reading": "You may listen carefully to what others want before speaking. Having a private moment together may make your own preference easier to express.",
+        "need": "a private conversation"
       }
     ],
-    "question": "Which decision would you always want us to discuss before either person says yes?"
+    "question": "Which decision would you always want us to discuss before either person says yes?",
+    "scenario": "Suppose a relative wants an answer today about a plan that affects you both.",
+    "blends": {
+      "1-7": "You may take the lead once you have had a quiet moment to make up your own mind.",
+      "1-2": "You may feel ready to answer and still want a word with your partner before speaking for both of you.",
+      "2-7": "You may listen to everyone, then find it easier to say what you want in private.",
+      "1-2-7": "You may hear everyone out, work out your own preference and then offer to give the family an answer."
+    }
   },
   "Responsibility and follow-through": {
     "options": [
       {
         "digit": 8,
-        "reading": "Taking a task from beginning to end may be a familiar way for you to show commitment. Being clear about what you have taken on can prevent duplicated effort."
+        "reading": "Taking a task from beginning to end may be a familiar way for you to show commitment. Being clear about what you have taken on can prevent duplicated effort.",
+        "need": "clear ownership"
       },
       {
         "digit": 6,
-        "reading": "You may notice when someone needs help and offer to step in. Checking your own week first can make the promise easier to keep."
+        "reading": "You may notice when someone needs help and offer to step in. Checking your own week first can make the promise easier to keep.",
+        "need": "help with the everyday work"
       },
       {
         "digit": 4,
-        "reading": "You may like a responsibility to have a clear owner and time. Knowing who will book, remember and follow up can help you relax."
+        "reading": "You may like a responsibility to have a clear owner and time. Knowing who will book, remember and follow up can help you relax.",
+        "need": "an agreed time"
       }
     ],
-    "question": "Which task would you like me to own completely, including remembering when it is due?"
+    "question": "Which task would you like me to own completely, including remembering when it is due?",
+    "scenario": "Imagine arranging a parent’s appointment during a busy week.",
+    "blends": {
+      "6-8": "When someone needs help, you may volunteer and want to see the job through yourself.",
+      "4-8": "You may feel comfortable taking charge once you know the deadline and what finishing the job involves.",
+      "4-6": "You may notice a job needs doing and immediately ask when it has to be done.",
+      "4-6-8": "You may offer to help, fix a time and follow the task through until you know it is done."
+    }
   },
   "Routine and openness to change": {
     "options": [
       {
         "digit": 5,
-        "reading": "A change of plan may be easier to welcome when you can see another enjoyable possibility."
+        "reading": "A change of plan may be easier to welcome when you can see another enjoyable possibility.",
+        "need": "another enjoyable option"
       },
       {
         "digit": 4,
-        "reading": "A settled arrangement may help you organise the rest of your day. An early message can make a change easier to accommodate."
+        "reading": "A settled arrangement may help you organise the rest of your day. An early message can make a change easier to accommodate.",
+        "need": "early notice"
       },
       {
         "digit": 1,
-        "reading": "Having a choice in how you spend your time may matter as much as the change itself. You may appreciate being asked before a new plan is confirmed."
+        "reading": "Having a choice in how you spend your time may matter as much as the change itself. You may appreciate being asked before a new plan is confirmed.",
+        "need": "a choice in the new plan"
       }
     ],
-    "question": "Which hobby, routine or time with friends would you like me to check before changing our plans?"
+    "question": "Which hobby, routine or time with friends would you like me to check before changing our plans?",
+    "scenario": "Suppose a friend suggests changing your weekend plans at the last minute.",
+    "blends": {
+      "4-5": "You may enjoy a different plan once you know early enough to rearrange the day.",
+      "1-5": "A spontaneous outing may appeal when you get a say in where to go.",
+      "1-4": "You may be open to changing the plan if someone asks before moving the time you set aside.",
+      "1-4-5": "You may welcome a fresh idea when you hear it early and can help choose how the day changes."
+    }
   },
   "Romance and physical intimacy": {
     "options": [
       {
         "digit": 3,
-        "reading": "Talking privately may be one way for you to open a conversation about closeness and hear what feels comfortable for each of you."
+        "reading": "Talking privately may be one way for you to open a conversation about closeness and hear what feels comfortable for each of you.",
+        "need": "a private conversation"
       },
       {
         "digit": 2,
-        "reading": "You may pay close attention to how a personal conversation feels. A warm invitation to speak can make it easier to share your preference."
+        "reading": "You may pay close attention to how a personal conversation feels. A warm invitation to speak can make it easier to share your preference.",
+        "need": "a warm invitation to speak"
       },
       {
         "digit": 7,
-        "reading": "You may value time to find the words for a private subject. Being able to return to it later can make an honest answer easier."
+        "reading": "You may value time to find the words for a private subject. Being able to return to it later can make an honest answer easier.",
+        "need": "time to find the words"
       }
     ],
-    "question": "What helps you feel comfortable saying what you would like, or asking me to pause?"
+    "question": "What helps you feel comfortable saying what you would like, or asking me to pause?",
+    "scenario": "Imagine finding a quiet moment together after a busy week.",
+    "blends": {
+      "2-3": "You may find it easier to say what feels comfortable when your partner opens the conversation gently.",
+      "3-7": "You may want to bring up closeness yourself and still need time to explain what you mean.",
+      "2-7": "A gentle invitation and space to answer later may help you speak freely about closeness.",
+      "2-3-7": "You may welcome a warm, private conversation where either of you can pause and return to the subject later."
+    }
   },
   "Family involvement and boundaries": {
     "options": [
       {
         "digit": 6,
-        "reading": "When a relative needs support, you may first think about what the family needs. Checking what both partners can manage can help you make a realistic offer."
+        "reading": "When a relative needs support, you may first think about what the family needs. Checking what both partners can manage can help you make a realistic offer.",
+        "need": "room to help family"
       },
       {
         "digit": 2,
-        "reading": "You may pick up on family expectations even when nobody says them directly. Talking privately can give your own wishes a place in the decision."
+        "reading": "You may pick up on family expectations even when nobody says them directly. Talking privately can give your own wishes a place in the decision.",
+        "need": "a private check-in"
       },
       {
         "digit": 1,
-        "reading": "You may want to give relatives a clear answer. It can help to agree together on what either of you can promise on the spot."
+        "reading": "You may want to give relatives a clear answer. It can help to agree together on what either of you can promise on the spot.",
+        "need": "a clear answer to give relatives"
       }
     ],
-    "question": "Which family commitment matters most to you, and what would you like us to decide privately?"
+    "question": "Which family commitment matters most to you, and what would you like us to decide privately?",
+    "scenario": "Suppose a relative asks to stay for a week.",
+    "blends": {
+      "2-6": "You may want to help a relative and also notice when your partner needs a quiet word before you agree.",
+      "1-6": "You may offer practical help readily and want the family to know exactly what you can promise.",
+      "1-2": "You may sense what a relative is hoping for and prefer to agree on an answer with your partner first.",
+      "1-2-6": "You may notice what the family needs, check privately what is manageable and then give everyone a clear answer."
+    }
   },
   "Money and security": {
     "options": [
       {
         "digit": 8,
-        "reading": "When discussing a shared expense, you may focus on whether both of you can keep up the commitment month after month."
+        "reading": "When discussing a shared expense, you may focus on whether both of you can keep up the commitment month after month.",
+        "need": "a manageable monthly commitment"
       },
       {
         "digit": 4,
-        "reading": "A clear figure and due date may make a money discussion easier for you than a general promise to manage somehow."
+        "reading": "A clear figure and due date may make a money discussion easier for you than a general promise to manage somehow.",
+        "need": "clear figures"
       },
       {
         "digit": 1,
-        "reading": "Having a say in shared spending and some freedom over personal spending may be worth discussing early."
+        "reading": "Having a say in shared spending and some freedom over personal spending may be worth discussing early.",
+        "need": "a say in shared spending"
       }
     ],
-    "question": "After family commitments and shared expenses, what amount would each of us feel comfortable keeping for personal use?"
+    "question": "After family commitments and shared expenses, what amount would each of us feel comfortable keeping for personal use?",
+    "scenario": "Suppose you are considering a purchase with monthly instalments.",
+    "blends": {
+      "4-8": "You may want to see both the monthly figure and how long you would have to keep paying it.",
+      "1-8": "You may be willing to take on a regular expense when you have a say in how much you commit.",
+      "1-4": "You may prefer to see the actual figures before saying what you are comfortable spending.",
+      "1-4-8": "You may want to work through the figures together, check what is affordable each month and have a real say in the decision."
+    }
   },
   "Apology and rebuilding trust": {
     "options": [
       {
         "digit": 2,
-        "reading": "Hearing someone acknowledge how the incident felt may make it easier for you to talk about putting it right."
+        "reading": "Hearing someone acknowledge how the incident felt may make it easier for you to talk about putting it right.",
+        "need": "acknowledgement of the hurt"
       },
       {
         "digit": 8,
-        "reading": "After an apology, seeing an agreed change carried through may be especially meaningful to you."
+        "reading": "After an apology, seeing an agreed change carried through may be especially meaningful to you.",
+        "need": "follow-through"
       },
       {
         "digit": 3,
-        "reading": "Talking through what happened may help you reconnect. Naming the impact first can make your explanation easier to hear."
+        "reading": "Talking through what happened may help you reconnect. Naming the impact first can make your explanation easier to hear.",
+        "need": "a chance to talk things through"
       }
     ],
-    "question": "After an apology, what small action helps you feel that I really understood you?"
+    "question": "After an apology, what small action helps you feel that I really understood you?",
+    "scenario": "",
+    "blends": {
+      "2-8": "An apology may land better when someone names what hurt and remembers to do the promised thing differently next time.",
+      "2-3": "You may want to hear that your partner understands how it felt before you talk through what happened.",
+      "3-8": "You may appreciate talking an incident through and agreeing on one change you can both see afterwards.",
+      "2-3-8": "You may want room to explain the hurt, hear it acknowledged and see the next promise kept."
+    }
   }
 }
 
-const temperBlends: Record<string, string> = {
-  "2-3": "You may start explaining what upset you, then lose your train of thought if the reply sounds sharp. A softer tone can help you finish what you wanted to say.",
-  "2-9": "When something goes wrong, you may want to fix it quickly. Even a sensible suggestion can be hard to hear if it sounds like blame.",
-  "3-9": "You may want to explain why something bothered you and sort it out there and then. It can be frustrating when the discussion ends before you have agreed what to do.",
-  "2-3-9": "When a plan goes wrong, you may have plenty to say and want a quick decision. If voices rise, a quiet acknowledgement can help you get back to the decision together.",
-}
-
-function temperReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, topic: Topic) {
+function personalReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, topic: Topic) {
   const counts = facts.individuals[index].loShu.counts
   const peak = Math.max(...topic.options.map(option => counts[option.digit]))
   const leaders = topic.options.filter(option => peak > 0 && counts[option.digit] === peak)
@@ -232,13 +347,11 @@ function temperReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, topic
     line.required.some(digit => digits.includes(digit))
   )
   const basis = topic.options.map(({ digit }) => digit + " × " + counts[digit]).join(", ")
-  const needs = new Intl.ListFormat("en-IN").format(leaders.map(option =>
-    option.digit === 3 ? "time to finish speaking" : option.digit === 2 ? "a gentler tone" : "a clear next step"
-  ))
+  const needs = new Intl.ListFormat("en-IN").format(leaders.map(option => option.need))
   return {
     needs,
-    reading: temperBlends[digits.join("-")] ?? leaders[0]?.reading ??
-      "This grid gives no clear preference for what helps when patience runs thin.",
+    reading: topic.blends[digits.join("-")] ?? leaders[0]?.reading ??
+      "",
     basis: "Personal grid counts: " + basis + "." + (lines.length
       ? " Complete personal lines through the leading digits: " +
         lines.map(line => line.required.join("–")).join(", ") + "."
@@ -246,78 +359,35 @@ function temperReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, topic
   }
 }
 
-function temperCard(card: MarriageComparisonCard, facts: PersonalCompatibilityEvidence, topic: Topic) {
-  const first = temperReading(facts, 0, topic)
-  const second = temperReading(facts, 1, topic)
-  const needs = [first, second].flatMap((person, index) => person.needs
-    ? [facts.individuals[index].input.fullName + " may appreciate " + person.needs]
-    : [])
-  let betweenYou = "Think of a time you were running late together. Each of you can describe what helped in those first few minutes."
-  if (first.needs && first.needs === second.needs) {
-    betweenYou = "When you are running late, you may both want " + first.needs +
-      ". Give each other a turn to say what would help before the frustration builds."
-  } else if (needs.length) {
-    betweenYou = "Suppose you are already late for a family visit. " + needs.join(". ") +
-      ". A quick check before responding can help you find out what your partner needs in that moment."
-  }
-  return {
-    ...card, firstPerspective: first.reading, secondPerspective: second.reading, betweenYou,
-    gridBasis: { first: first.basis, second: second.basis }, discussionQuestion: topic.question,
-  }
-}
-
-function personalReading(
-  facts: PersonalCompatibilityEvidence,
-  personIndex: 0 | 1,
-  topic: Topic,
-) {
-  const counts = facts.individuals[personIndex].loShu.counts
-  const present = topic.options.filter(option => counts[option.digit] > 0)
-  const strongest = present.reduce<(typeof present)[number] | undefined>(
-    (best, option) => !best || counts[option.digit] > counts[best.digit] ? option : best,
-    undefined,
-  )
-  if (!strongest) return {
-    reading: "",
-    basis: "This personal grid adds no specific digit theme for this topic.",
-  }
-
-  const digit = strongest.digit
-  const lines = facts.patterns.filter(pattern =>
-    pattern.required.some(n => n === digit) &&
-    (personIndex === 0 ? pattern.firstComplete : pattern.secondComplete)
-  )
-  const frequency = counts[digit] === 1 ? "once" : counts[digit] + " times"
-  const basis = ["Digit " + digit + " appears " + frequency + " in this personal grid."]
-  if (lines.length) {
-    basis.push("Complete personal lines containing it: " +
-      lines.map(line => line.required.join("–")).join(", ") + ".")
-  }
-  return { reading: strongest.reading, basis: basis.join(" ") }
-}
-
 export function applyMarriagePersonalGrids(
   cards: MarriageComparisonCard[],
   facts: PersonalCompatibilityEvidence,
 ): MarriageComparisonCard[] {
-  const pairedTopics = new Set([
-    "Communication and disagreements", "Ambition and life priorities",
-    "Apology and rebuilding trust",
-  ])
   return cards.map(card => {
     const topic = topics[card.title]
     if (!topic) return card
-    if (card.title === "Temper and patience") return temperCard(card, facts, topic)
     const first = personalReading(facts, 0, topic)
     const second = personalReading(facts, 1, topic)
+    // Three existing cards already have a core-number pair reading and scenario.
+    const hasPairReading = !topic.scenario
     function perspective(existing: string, reading: string) {
-      if (pairedTopics.has(card.title)) return [existing, reading].filter(Boolean).join(" ")
-      return reading || "Your own experience is the best guide to how you handle this situation."
+      return [hasPairReading ? existing : "", reading].filter(Boolean).join(" ") ||
+        "Your grid gives no clear preference here. Think about what usually helps you."
     }
+    let interaction = ""
+    if (first.needs && first.needs === second.needs) {
+      interaction = "You may both appreciate " + first.needs + "."
+    } else {
+      interaction = [first, second].flatMap((person, index) => person.needs
+        ? [facts.individuals[index].input.fullName + " may appreciate " + person.needs + "."]
+        : []).join(" ")
+    }
+    const scenario = topic.scenario || card.betweenYou
     return {
       ...card,
       firstPerspective: perspective(card.firstPerspective, first.reading),
       secondPerspective: perspective(card.secondPerspective, second.reading),
+      betweenYou: [scenario, interaction || "Share what has helped each of you in a similar situation."].join(" "),
       gridBasis: { first: first.basis, second: second.basis },
       discussionQuestion: topic.question,
     }
