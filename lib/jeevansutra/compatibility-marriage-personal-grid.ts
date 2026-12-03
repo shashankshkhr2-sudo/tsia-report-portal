@@ -347,7 +347,7 @@ function personalReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, top
     line.required.some(digit => digits.includes(digit))
   )
   const basis = topic.options.map(({ digit }) => digit + " × " + counts[digit]).join(", ")
-  const needs = new Intl.ListFormat("en-IN").format(leaders.map(option => option.need))
+  const needs = leaders.map(option => option.need)
   return {
     needs,
     reading: topic.blends[digits.join("-")] ?? leaders[0]?.reading ??
@@ -358,6 +358,23 @@ function personalReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, top
       : ""),
   }
 }
+
+const nextSteps: Record<string, string> = {
+  "Temper and patience": "Let each other finish, then agree what to do about the delay.",
+  "Handling pressure and uncertainty": "Before one of you books anything, compare what each of you wants to do next.",
+  "Affection and closeness": "A small offer can make the evening easier: “Shall I sit with you for a while?”",
+  "Communication and disagreements": "Give each other a chance to finish before treating an idea as a decision.",
+  "Ambition and life priorities": "Talk through what an ordinary week would look like for each of you if you said yes.",
+  "Decisions and independence": "Either of you can tell the family, “Let us talk tonight and get back to you.”",
+  "Responsibility and follow-through": "Agree who will book the appointment and who will be free to go along.",
+  "Routine and openness to change": "Before confirming with your friend, check what each of you had already set aside time for.",
+  "Romance and physical intimacy": "Leave room for either person to say what feels comfortable today or to ask for a pause.",
+  "Family involvement and boundaries": "Check privately what you can manage before either of you promises a room for the week.",
+  "Money and security": "Look at what would be left each month, then give each other time to say whether that feels comfortable.",
+  "Apology and rebuilding trust": "Agree on one small thing you can do differently the next time this comes up.",
+}
+
+const list = new Intl.ListFormat("en-IN")
 
 export function applyMarriagePersonalGrids(
   cards: MarriageComparisonCard[],
@@ -370,24 +387,41 @@ export function applyMarriagePersonalGrids(
     const second = personalReading(facts, 1, topic)
     // Three existing cards already have a core-number pair reading and scenario.
     const hasPairReading = !topic.scenario
+    const sharedGrid = Boolean(first.reading && first.reading === second.reading)
     function perspective(existing: string, reading: string) {
-      return [hasPairReading ? existing : "", reading].filter(Boolean).join(" ") ||
-        "Your grid gives no clear preference here. Think about what usually helps you."
+      const personal = hasPairReading ? existing : ""
+      return [personal, hasPairReading && sharedGrid ? "" : reading].filter(Boolean).join(" ") ||
+        "These three digits give no specific reading here. Your own experience can fill in this part."
     }
-    let interaction = ""
-    if (first.needs && first.needs === second.needs) {
-      interaction = "You may both appreciate " + first.needs + "."
+
+    const names = facts.individuals.map(person => person.input.fullName)
+    const common = first.needs.filter(need => second.needs.includes(need))
+    const parts = [topic.scenario || card.betweenYou]
+    if (sharedGrid && hasPairReading) {
+      parts.push("For both of you: " + first.reading)
     } else {
-      interaction = [first, second].flatMap((person, index) => person.needs
-        ? [facts.individuals[index].input.fullName + " may appreciate " + person.needs + "."]
-        : []).join(" ")
+      if (common.length && !sharedGrid) parts.push("You may both want " + list.format(common) + ".")
+      for (const [index, person] of [first, second].entries()) {
+        const extra = person.needs.filter(need => !common.includes(need))
+        if (extra.length) parts.push(names[index] + (common.length ? " may also want " : " may want ") + list.format(extra) + ".")
+      }
     }
-    const scenario = topic.scenario || card.betweenYou
+
+    const onlyOne = Boolean(first.needs.length) !== Boolean(second.needs.length)
+    if (onlyOne) {
+      const other = first.needs.length ? 1 : 0
+      const invitation = card.title === "Handling pressure and uncertainty"
+        ? "“Shall we look at another train, or is there something you want to do first?”"
+        : "“What would work for you here?”"
+      parts.push(names[1 - other] + " could ask " + names[other] + ", " + invitation)
+    } else if (topic.scenario || !sharedGrid) {
+      parts.push(nextSteps[card.title])
+    }
     return {
       ...card,
       firstPerspective: perspective(card.firstPerspective, first.reading),
       secondPerspective: perspective(card.secondPerspective, second.reading),
-      betweenYou: [scenario, interaction || "Share what has helped each of you in a similar situation."].join(" "),
+      betweenYou: parts.join(" "),
       gridBasis: { first: first.basis, second: second.basis },
       discussionQuestion: topic.question,
     }
