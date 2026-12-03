@@ -1,3 +1,4 @@
+import { PERSONAL_SUPPORT_RULES } from "./compatibility-personal-support-rules"
 import type { PersonalCompatibilityEvidence } from "./compatibility-personal-evidence"
 import type { MarriageComparisonCard } from "./compatibility-personal-report-contract"
 import type { NumerologyDigit } from "@/lib/numerology/types"
@@ -42,7 +43,7 @@ const topics: Record<string, Topic> = {
     "options": [
       {
         "digit": 5,
-        "reading": "When a plan falls through, you may settle more easily once you can see another workable option.",
+        "reading": "You may feel more settled once you can see another way forward. If a train is cancelled, looking for another route may be the first thing you do.",
         "need": "another route"
       },
       {
@@ -347,6 +348,17 @@ function personalReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, top
     line.required.some(digit => digits.includes(digit))
   )
   const basis = topic.options.map(({ digit }) => digit + " × " + counts[digit]).join(", ")
+  if (peak === 0 && topic === topics["Handling pressure and uncertainty"]) {
+    const number = facts.individuals[index].nameNumber.finalNumber
+    const words = number === 1
+      ? "When plans change, you may prefer to say clearly what matters to you before deciding what to do."
+      : PERSONAL_SUPPORT_RULES[number].expression
+    return {
+      needs: [], leaders: digits, supporting: [],
+      reading: words + " Your Communication Number " + number + " describes how you may express yourself when you discuss a change of plan.",
+      basis: "Personal grid counts: " + basis + ". With all three counts at zero, this paragraph uses the Name Number for communication style.",
+    }
+  }
   const needs = leaders.map(option => option.need)
   return {
     needs,
@@ -412,6 +424,7 @@ export function applyMarriagePersonalGrids(
     } else {
       if (common.length && !sharedGrid) parts.push("You may both want " + list.format(common) + ".")
       for (const [index, person] of [first, second].entries()) {
+        if (card.title === "Handling pressure and uncertainty" && (!first.needs.length || !second.needs.length)) continue
         const extra = person.needs.filter(need => !common.includes(need))
         if (extra.length) parts.push(names[index] + (common.length ? " may also want " : " may want ") + list.format(extra) + ".")
       }
@@ -420,10 +433,16 @@ export function applyMarriagePersonalGrids(
     const onlyOne = Boolean(first.needs.length) !== Boolean(second.needs.length)
     if (onlyOne) {
       const other = first.needs.length ? 1 : 0
-      const invitation = card.title === "Handling pressure and uncertainty"
-        ? "“Shall we look at another train, or is there something you want to do first?”"
-        : "“What would work for you here?”"
-      parts.push(names[1 - other] + " could ask " + names[other] + ", " + invitation)
+      if (card.title === "Handling pressure and uncertainty") {
+        const supported = first.needs.length ? first : second
+        const response = supported.leaders.length === 1 && supported.leaders[0] === 5
+          ? " may already be checking the next train."
+          : " may want " + list.format(supported.needs) + "."
+        parts.push(names[1 - other] + response + " Before booking, a quick “" +
+          names[other] + ", what would you like to do first?” gives you both a say.")
+      } else {
+        parts.push(names[1 - other] + " could ask " + names[other] + ", “What would work for you here?”")
+      }
     } else if (topic.scenario || !sharedGrid) {
       parts.push(nextSteps[card.title])
     }
