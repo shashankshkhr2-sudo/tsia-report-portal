@@ -350,6 +350,8 @@ function personalReading(facts: PersonalCompatibilityEvidence, index: 0 | 1, top
   const needs = leaders.map(option => option.need)
   return {
     needs,
+    leaders: digits,
+    supporting: topic.options.filter(option => counts[option.digit] > 0 && counts[option.digit] < peak),
     reading: topic.blends[digits.join("-")] ?? leaders[0]?.reading ??
       "",
     basis: "Personal grid counts: " + basis + "." + (lines.length
@@ -394,6 +396,14 @@ export function applyMarriagePersonalGrids(
         "These three digits give no specific reading here. Your own experience can fill in this part."
     }
 
+    // Include one supporting theme only when it distinguishes otherwise matching readings.
+    function secondary(person: typeof first, other: typeof first) {
+      if (!sharedGrid || person.leaders.length !== 1) return ""
+      const distinct = person.supporting.filter(option =>
+        !other.supporting.some(candidate => candidate.digit === option.digit))
+      return distinct.length === 1 ? " You may also appreciate " + distinct[0].need + "." : ""
+    }
+
     const names = facts.individuals.map(person => person.input.fullName)
     const common = first.needs.filter(need => second.needs.includes(need))
     const parts = [topic.scenario || card.betweenYou]
@@ -419,8 +429,8 @@ export function applyMarriagePersonalGrids(
     }
     return {
       ...card,
-      firstPerspective: perspective(card.firstPerspective, first.reading),
-      secondPerspective: perspective(card.secondPerspective, second.reading),
+      firstPerspective: perspective(card.firstPerspective, first.reading) + secondary(first, second),
+      secondPerspective: perspective(card.secondPerspective, second.reading) + secondary(second, first),
       betweenYou: parts.join(" "),
       gridBasis: { first: first.basis, second: second.basis },
       discussionQuestion: topic.question,

@@ -58,7 +58,7 @@ const jointMarriageThemes: Record<number, {
   "9": {
     "graha": "Mangal",
     "title": "Seeing the future you want",
-    "reading": "In the TSIA reading, 9 brings attention to vision and wisdom. Two people can both want to settle down and still picture quite different lives.",
+    "reading": "In the Jeevan Sutra reading, 9 brings attention to vision and wisdom. Two people can both want to settle down and still picture quite different lives.",
     "question": "When you picture an ordinary Sunday five years after marriage, where are you living, who is nearby and how are you spending the day?"
   }
 }
@@ -76,6 +76,13 @@ function ConnectionArtwork({ category }: { category: 'love' | 'business' | 'fami
 // English review component. Receives customer text only, never private evidence.
 export function CompatibilityPersonalReport({ report }: { report: PersonalCompatibilityReport }) {
   const [first, second] = report.people
+  const grid = report.marriageGrid
+  const newLines = grid?.lines.filter(line => line.missing.length === 0 &&
+    (["first", "second"] as const).every(side =>
+      line.digits.some(digit => grid.cells.some(cell => cell.digit === digit && cell[side] === 0))))
+  const sharedDigit = grid?.cells.filter(cell => cell.first > 0 && cell.second > 0)
+    .sort((a, b) => Math.abs(b.first - b.second) - Math.abs(a.first - a.second) ||
+      b.joint - a.joint || a.digit - b.digit)[0]
   const panel = "rounded-2xl border border-[#DCC9A8] bg-[#FFFEFB] p-5 sm:p-8"
   const heading = "font-serif text-2xl leading-tight text-[#64263B] sm:text-3xl"
   return <article lang="en" className="mx-auto max-w-5xl space-y-6 bg-[#FAF7F0] p-3 text-[#463B3B] sm:p-6">
@@ -88,6 +95,23 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
     <section className={panel}>
       <h2 className={heading}>{report.connection.title}</h2>
       <p className="mt-4 leading-7">{report.connection.description}</p>
+    </section>
+    <section className="space-y-4">
+      <h2 className={heading}>Understanding each of you</h2>
+      <div className="grid gap-4 md:grid-cols-2">{report.people.map((person,index) => <section key={index} className={panel}>
+        <h3 className="break-words font-serif text-2xl text-[#64263B]">{person.name}</h3>
+        {report.marriageComparison && <p className="mt-2 text-sm text-[#69574E]">
+          {report.marriageComparison.numbers.map(row => {
+            const side = index === 0 ? "first" : "second"
+            const root = index === 0 ? row.firstNumber : row.secondNumber
+            const day = row.birthDays?.[side].day
+            return row.title.split(" · ")[0] + " " + (day && day !== root ? day + "/" + root : root)
+          }).join(" · ")}
+        </p>}
+        <p className="mt-4 leading-7">{person.introduction}</p>
+        <h4 className="mt-6 font-semibold">What may be misunderstood</h4>
+        <p className="mt-2 leading-7">{person.possibleMisunderstanding}</p>
+      </section>)}</div>
     </section>
     {report.marriageComparison && <>
       <section className="space-y-4">
@@ -217,15 +241,7 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
           </details>}
       </section>
     </section>}
-    <section className="space-y-4">
-      <h2 className={heading}>Understanding each of you</h2>
-      <div className="grid gap-4 md:grid-cols-2">{report.people.map((person,index) => <section key={index} className={panel}>
-        <h3 className="break-words font-serif text-2xl text-[#64263B]">{person.name}</h3>
-        <p className="mt-4 leading-7">{person.introduction}</p>
-        <h4 className="mt-6 font-semibold">What may be misunderstood</h4>
-        <p className="mt-2 leading-7">{person.possibleMisunderstanding}</p>
-      </section>)}</div>
-    </section>
+    {!report.marriageComparison && <>
     <section className={panel}>
       <h2 className={heading}>What you may appreciate from each other</h2>
       <div className="mt-5 grid gap-6 md:grid-cols-2">{report.people.map((person,index) => <div key={index}>
@@ -249,9 +265,15 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
       {report.interactions.map(row => <details key={row.id} className="rounded-xl border border-[#DCC9A8] bg-[#FFFEFB] p-4"><summary className="cursor-pointer font-semibold text-[#64263B] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4">One adjustment each: {row.area}</summary><dl className="mt-4 grid gap-4 md:grid-cols-2"><div><dt className="font-semibold">{first.name}</dt><dd className="mt-1 leading-7">{row.firstAdjustment}</dd></div><div><dt className="font-semibold">{second.name}</dt><dd className="mt-1 leading-7">{row.secondAdjustment}</dd></div></dl></details>)}
     </section>
     {report.sharedPotential.length > 0 && <section className="space-y-4"><h2 className={heading}>What you may build together</h2>{report.sharedPotential.map(item => <section key={item.id} className={panel}><h3 className="font-serif text-xl text-[#64263B]">{item.title}</h3><p className="mt-3 leading-7">{item.description}</p></section>)}</section>}
+    </>}
     <section className={panel}>
       <h2 className={heading}>Your compatibility conclusion</h2>
       <h3 className="mt-5 font-semibold">What matters to each of you</h3><p className="mt-2 leading-7">{report.conclusion.strongestConnection}</p>
+      {grid && <p className="mt-3 leading-7">
+        {sharedDigit && <>{first.name} contributes {sharedDigit.first} and {second.name} contributes {sharedDigit.second} to digit {sharedDigit.digit} in your joint grid. Its theme is “{jointMarriageThemes[sharedDigit.digit].title}”. </>}
+        {newLines?.length ? "Together you complete " + newLines.map(line => line.title).join(", ") + "."
+          : "Combining your grids adds no new completed line."}
+      </p>}
       <h3 className="mt-5 font-semibold">A question to talk through before marriage</h3><p className="mt-2 leading-7">{report.conclusion.mainDifference}</p>
     </section>
     <footer className="border-t border-[#DCC9A8] px-2 pt-5 text-center text-sm leading-6 text-[#69574E]">{report.limitation}</footer>
