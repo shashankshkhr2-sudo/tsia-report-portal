@@ -10,7 +10,7 @@ function load(file){
  new Function('require','module','exports',result.outputText)((name)=>{
   if(name==='server-only')return {};
   if(name.startsWith('@/'))return load(path.join(root,name.slice(2))+'.ts');
-  if(name.startsWith('.'))return load(path.resolve(path.dirname(file),name)+'.ts');
+  if(name.startsWith('.')) { const base=path.resolve(path.dirname(file),name); return load(fs.existsSync(base+'.ts') ? base+'.ts' : base+'.tsx'); }
   return require(name);
  },m,m.exports);return m.exports;
 }
@@ -63,3 +63,40 @@ for(const kind of launchModule.launchKinds){
 assert.equal(detailedCases,17);
 assert.throws(()=>launchModule.launchPreview("Family Compatibility",input.self,input.other,"Business partners",true));
 console.log("PASS: 17 detailed relationships, report sections, saved JSON reopening, customer field filtering and invalid relationship rejection.");
+
+// Exercise the review builder and the actual customer-facing markup using synthetic people.
+const {reviewChoices, rolesFor} = load(root + '/lib/jeevansutra/compatibility-review-choices.ts')
+const {buildRelationshipReview, buildPersonalMarriageReview} = load(root + '/lib/jeevansutra/compatibility-personal-report.ts')
+const React = require('react')
+const render = require('react-dom/server').renderToStaticMarkup
+const Review = load(root + '/components/website/compatibility-personal-report.tsx').CompatibilityPersonalReport
+const sample = {self:{name:'Test Meera',dob:'12/03/1990'},other:{name:'Test Arun',dob:'05/02/1992'}}
+let reviews = 0
+for (const [kind, choices] of Object.entries(reviewChoices)) {
+ for (const relationship of choices) {
+  const roles = rolesFor(relationship)
+  const details = {...sample,kind,relationship}
+  const report = buildRelationshipReview(details,roles?.[0])
+  const reverse = buildRelationshipReview({...details,self:sample.other,other:sample.self},roles?.[1])
+  const cards = report.marriageComparison.characteristics
+  assert.equal(cards.length, relationship === 'Professional contacts' ? 6 : 12)
+  assert.equal(new Set(cards.map(c => c.title)).size,cards.length)
+  assert.equal(report.marriageComparison.numbers.length,3)
+  assert.equal(report.marriageGrid.lines.length,8)
+  for (const [i,card] of cards.entries()) {
+   assert.ok(card.discussionQuestion && card.betweenYou && card.gridBasis.first && card.gridBasis.second)
+   assert.equal(card.firstPerspective,reverse.marriageComparison.characteristics[i].secondPerspective)
+   assert.equal(card.secondPerspective,reverse.marriageComparison.characteristics[i].firstPerspective)
+  }
+  if (roles) assert.throws(() => buildRelationshipReview(details,'Unknown'))
+  if (relationship === 'Considering marriage') assert.deepEqual(report,buildPersonalMarriageReview(details).report)
+  const html = render(React.createElement(Review,{report}))
+  assert.ok(html.includes('Test Meera') && html.includes('Test Arun') && html.includes('Your compatibility conclusion'))
+  assert.doesNotMatch(html,/TSIA|12\/03\/1990|05\/02\/1992|undefined/)
+  if (relationship !== 'Considering marriage') assert.doesNotMatch(html,/before marriage|married life/i)
+  reviews++
+ }
+}
+assert.equal(reviews,17)
+assert.throws(() => buildRelationshipReview({...sample,kind:'Family',relationship:'Co-founders'}))
+console.log('PASS: all 17 relationship reports render with named cards and swap correctly.')

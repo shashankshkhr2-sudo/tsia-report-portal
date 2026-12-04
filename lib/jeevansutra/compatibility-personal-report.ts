@@ -1,4 +1,8 @@
 import "server-only"
+import { getCompoundRule } from "../numerology-intelligence/compounds"
+import { contextCards } from "./compatibility-context-cards"
+import { isReviewChoice, rolesFor } from "./compatibility-review-choices"
+import { launchRelationshipGuidance } from "./compatibility-launch-options"
 import { sharedNumberReading } from "./compatibility-shared-number"
 import { applyMarriagePersonalGrids } from "./compatibility-marriage-personal-grid"
 import { marriageBirthDay } from "./compatibility-birth-day"
@@ -186,41 +190,7 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
     repair,
   ]
 
-  const gridOrder = [4, 9, 2, 3, 5, 7, 8, 1, 6] as const
-  const marriageGrid = {
-    cells: gridOrder.map(digit => ({
-      digit,
-      first: facts.individuals[0].loShu.counts[digit],
-      second: facts.individuals[1].loShu.counts[digit],
-      joint: facts.jointCounts[digit],
-    })),
-    lines: facts.patterns.map(pattern => {
-      const digits = pattern.required
-      const key = digits.slice().sort((a, b) => a - b).join("")
-      const titles: Record<string, string> = {
-        "249": "Mental row", "357": "Emotional and will row",
-        "168": "Practical row", "348": "4–3–8 column",
-        "159": "9–5–1 column", "267": "2–7–6 column",
-        "456": "Golden Rajyog", "258": "Silver Rajyog",
-      }
-      const rajyog = key === "456" || key === "258"
-      let status: string
-      if (pattern.formation === "newly_together") {
-        status = "You complete this together"
-      } else if (pattern.formation === "both_individuals") {
-        status = "Complete in both personal grids"
-      } else if (pattern.formation === "first_individual") {
-        status = "Already complete in " + first.portrait.name + "’s grid"
-      } else if (pattern.formation === "second_individual") {
-        status = "Already complete in " + second.portrait.name + "’s grid"
-      } else if (rajyog) {
-        status = pattern.jointPresent.length === 2 ? "Partial" : "Absent"
-      } else {
-        status = "Incomplete"
-      }
-      return { title: titles[key] || digits.join("–"), digits, missing: pattern.missing, status }
-    }),
-  }
+  const marriageGrid = personalGrid(facts)
 
   const report: PersonalCompatibilityReport = {
     version: PERSONAL_COMPATIBILITY_REPORT_VERSION,
@@ -257,5 +227,76 @@ export function buildPersonalMarriageReview(input: PersonalCompatibilityInput) {
       },
     },
     reviewOnly: true as const,
+  }
+}
+
+function personalGrid(facts: ReturnType<typeof buildPersonalCompatibilityEvidence>) {
+  const gridOrder = [4, 9, 2, 3, 5, 7, 8, 1, 6] as const
+  return {
+    cells: gridOrder.map(digit => ({
+      digit,
+      first: facts.individuals[0].loShu.counts[digit],
+      second: facts.individuals[1].loShu.counts[digit],
+      joint: facts.jointCounts[digit],
+    })),
+    lines: facts.patterns.map(pattern => {
+      const digits = pattern.required
+      const key = digits.slice().sort((a, b) => a - b).join("")
+      const titles: Record<string, string> = {
+        "249": "Mental row", "357": "Emotional and will row",
+        "168": "Practical row", "348": "4–3–8 column",
+        "159": "9–5–1 column", "267": "2–7–6 column",
+        "456": "Golden Rajyog", "258": "Silver Rajyog",
+      }
+      const rajyog = key === "456" || key === "258"
+      let status: string
+      if (pattern.formation === "newly_together") {
+        status = "You complete this together"
+      } else if (pattern.formation === "both_individuals") {
+        status = "Complete in both personal grids"
+      } else if (pattern.formation === "first_individual") {
+        status = "Already complete in " + facts.individuals[0].input.fullName + "’s grid"
+      } else if (pattern.formation === "second_individual") {
+        status = "Already complete in " + facts.individuals[1].input.fullName + "’s grid"
+      } else if (rajyog) {
+        status = pattern.jointPresent.length === 2 ? "Partial" : "Absent"
+      } else {
+        status = "Incomplete"
+      }
+      return { title: titles[key] || digits.join("–"), digits, missing: pattern.missing, status }
+    }),
+  }
+}
+
+export function buildRelationshipReview(input: PersonalCompatibilityInput, firstRole?: string): PersonalCompatibilityReport {
+  if (!isReviewChoice(input.kind, input.relationship)) throw new Error("Choose a relationship.")
+  if (input.relationship === "Considering marriage") return buildPersonalMarriageReview(input).report
+  const facts = buildPersonalCompatibilityEvidence(input)
+  const [a,b] = facts.individuals
+  const pair = buildPersonalInteractions(a,b)
+  const titles = {mulank:"Mulank · Everyday swabhav", bhagyank:"Bhagyank · Direction in life", name:"Communication Number · How you express yourself"}
+  function birthDay(day: number) {
+    return { day, reading: getCompoundRule(day)?.constructiveDirection || null }
+  }
+  const numbers = (["mulank","bhagyank","name"] as const).map(role => {
+    const ref = pair.evidence.references.find(item => item.role === role)!
+    const row = pair.interactions.find(item => item.id === ref.interactionId)!
+    return {...row, title:titles[role], firstNumber:ref.firstNumber, secondNumber:ref.secondNumber,
+      ...(role === "mulank" ? {birthDays:{first:birthDay(a.mulank.compound),second:birthDay(b.mulank.compound)}} : {})}
+  })
+  const cards = contextCards(facts,firstRole)
+  const focus = cards[0]
+  const [first,second] = [buildPersonalPortrait(a).portrait,buildPersonalPortrait(b).portrait]
+  const introduction = ["Personal Relationship Compatibility", "Business Partnership Compatibility", "Professional Compatibility", "Family Compatibility", "Interaction Guidance"]
+    .map(kind => launchRelationshipGuidance(kind, input.relationship)).find(Boolean)?.[0] || focus.discussionQuestion!
+  const label = rolesFor(input.relationship)
+  const roleDescription = label ? first.name + " · " + firstRole + ". " + second.name + " · " + label.find(role => role !== firstRole) + ". " : ""
+  return {
+    version:PERSONAL_COMPATIBILITY_REPORT_VERSION, kind:input.kind, relationship:input.relationship,
+    people:[first,second], connection:{title:"Understanding your connection",description:roleDescription + introduction},
+    marriageComparison:{numbers, characteristics:cards}, marriageGrid:personalGrid(facts),
+    interactions:[], sharedPotential:[],
+    conclusion:{strongestConnection:numbers[1].betweenYou, mainDifference:focus.discussionQuestion!, firstNextStep:numbers[2].firstAdjustment, secondNextStep:numbers[2].secondAdjustment},
+    limitation:"Jeevan Sutra offers a traditional numerology reading for reflection. Your experience of each other matters most.",
   }
 }

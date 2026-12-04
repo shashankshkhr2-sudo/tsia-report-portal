@@ -76,6 +76,7 @@ function ConnectionArtwork({ category }: { category: 'love' | 'business' | 'fami
 // English review component. Receives customer text only, never private evidence.
 export function CompatibilityPersonalReport({ report }: { report: PersonalCompatibilityReport }) {
   const [first, second] = report.people
+  const marriage = report.relationship === "Considering marriage"
   const grid = report.marriageGrid
   const newLines = grid?.lines.filter(line => line.missing.length === 0 &&
     (["first", "second"] as const).every(side =>
@@ -144,7 +145,7 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
         </article>)}
       </section>
       <section className="space-y-4">
-        <h2 className={heading}>How you may experience married life</h2>
+        <h2 className={heading}>{marriage ? "How you may experience married life" : "Everyday situations between you"}</h2>
         {report.marriageComparison.characteristics.map(row => <article key={row.title} className={panel}>
           <h3 className="font-serif text-xl text-[#64263B]">{row.title}</h3>
           <dl className="mt-4 grid gap-4 sm:grid-cols-2">
@@ -192,26 +193,27 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
       </div>
 
       <section className={panel}>
-        <h3 className="font-serif text-xl text-[#64263B]">What your repeated numbers bring into the marriage reading</h3>
+        <h3 className="font-serif text-xl text-[#64263B]">{marriage ? "What your repeated numbers bring into the marriage reading" : "Repeated numbers in your joint grid"}</h3>
         <p className="mt-2 leading-7">Read each theme alongside the two personal counts.
-          The question below it is a way to see whether it fits your experience.</p>
+          {marriage && "The question below it is a way to see whether it fits your experience."}</p>
         <div className="mt-5 divide-y divide-[#DCC9A8]">
           {report.marriageGrid.cells.filter(cell => cell.joint > 1)
             .sort((a, b) => b.joint - a.joint || a.digit - b.digit)
             .map(cell => {
               const theme = jointMarriageThemes[cell.digit]
+              const title = !marriage && cell.digit === 6 ? "Offering practical help" : theme.title
               return <article key={cell.digit} className="py-4">
                 <p className="text-sm font-semibold text-[#815020]">
                   {cell.digit} · {theme.graha} · {cell.joint} times together
                 </p>
-                <h4 className="mt-1 font-serif text-xl text-[#64263B]">{theme.title}</h4>
+                <h4 className="mt-1 font-serif text-xl text-[#64263B]">{title}</h4>
                 <p className="mt-2 text-sm leading-6 text-[#69574E]">
                   {cell.first && cell.second
                     ? <>{first.name} brings {cell.first} and {second.name} brings {cell.second}.</>
                     : <>All {cell.joint} occurrences come from {cell.first ? first.name : second.name}’s personal grid.</>}
                 </p>
-                <p className="mt-3 leading-7">{theme.reading}</p>
-                <p className="mt-3 rounded-xl bg-[#F8F1E2] p-3 leading-7">{theme.question}</p>
+                {marriage && <><p className="mt-3 leading-7">{theme.reading}</p>
+                <p className="mt-3 rounded-xl bg-[#F8F1E2] p-3 leading-7">{theme.question}</p></>}
               </article>
             })}
         </div>
@@ -270,11 +272,11 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
       <h2 className={heading}>Your compatibility conclusion</h2>
       <h3 className="mt-5 font-semibold">What matters to each of you</h3><p className="mt-2 leading-7">{report.conclusion.strongestConnection}</p>
       {grid && <p className="mt-3 leading-7">
-        {sharedDigit && <>{first.name} contributes {sharedDigit.first} and {second.name} contributes {sharedDigit.second} to digit {sharedDigit.digit} in your joint grid. Its theme is “{jointMarriageThemes[sharedDigit.digit].title}”. </>}
+        {sharedDigit && <>{first.name} contributes {sharedDigit.first} and {second.name} contributes {sharedDigit.second} to digit {sharedDigit.digit} in your joint grid. Its theme is “{!marriage && sharedDigit.digit === 6 ? "Offering practical help" : jointMarriageThemes[sharedDigit.digit].title}”. </>}
         {newLines?.length ? "Together you complete " + newLines.map(line => line.title).join(", ") + "."
           : "Combining your grids adds no new completed line."}
       </p>}
-      <h3 className="mt-5 font-semibold">A question to talk through before marriage</h3><p className="mt-2 leading-7">{report.conclusion.mainDifference}</p>
+      <h3 className="mt-5 font-semibold">{marriage ? "A question to talk through before marriage" : "One question to take away"}</h3><p className="mt-2 leading-7">{report.conclusion.mainDifference}</p>
     </section>
     <footer className="border-t border-[#DCC9A8] px-2 pt-5 text-center text-sm leading-6 text-[#69574E]">{report.limitation}</footer>
   </article>

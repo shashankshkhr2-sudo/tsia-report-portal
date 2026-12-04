@@ -1,6 +1,8 @@
 import { customerAuthResponse } from "@/lib/jeevansutra/customer-server"
 import { comparisonPerson } from "@/lib/jeevansutra/compatibility-launch"
-import { buildPersonalMarriageReview } from "@/lib/jeevansutra/compatibility-personal-report"
+import { buildRelationshipReview } from "@/lib/jeevansutra/compatibility-personal-report"
+
+import { isReviewChoice, rolesFor } from "@/lib/jeevansutra/compatibility-review-choices"
 
 export const runtime = "nodejs"
 export const dynamic = "force-dynamic"
@@ -65,8 +67,14 @@ export async function POST(request: Request) {
     }
     const self = person(data.self)
     const other = person(data.other)
-    const result = buildPersonalMarriageReview({ self, other, kind: "Love & Marriage", relationship: "Considering marriage" })
-    return reply({ report: result.report, reviewOnly: true })
+    const legacy = data.kind === undefined && data.relationship === undefined
+    const kind = legacy ? "Love & Marriage" : data.kind
+    const relationship = legacy ? "Considering marriage" : data.relationship
+    if (typeof relationship !== "string" || !isReviewChoice(kind, relationship)) return reply({error:"Choose a valid relationship."}, 422)
+    const roles = rolesFor(relationship)
+    const firstRole = typeof data.firstRole === "string" ? data.firstRole : undefined
+    if (roles && !roles.includes(firstRole || "")) return reply({error:"Choose the first person's role."}, 422)
+    return reply({ report: buildRelationshipReview({self, other, kind, relationship}, firstRole), reviewOnly: true })
   } catch {
     return reply({ error: "We could not generate this review. Check both names and enter each date of birth as DD/MM/YYYY." }, 422)
   }

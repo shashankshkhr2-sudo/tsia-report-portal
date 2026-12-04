@@ -4,7 +4,13 @@ import { customerClient } from "@/lib/jeevansutra/customer-client"
 import { PERSONAL_COMPATIBILITY_REPORT_VERSION, type PersonalCompatibilityReport } from "@/lib/jeevansutra/compatibility-personal-report-contract"
 import { CompatibilityPersonalReport } from "./compatibility-personal-report"
 
+import { isReviewChoice, reviewChoices, rolesFor } from "@/lib/jeevansutra/compatibility-review-choices"
+
 export function CompatibilityPersonalReview() {
+  const [kind, setKind] = useState("Love & Marriage")
+  const [relationship, setRelationship] = useState("Considering marriage")
+  const [firstRole, setFirstRole] = useState("")
+  const roles = rolesFor(relationship)
   const [report, setReport] = useState<PersonalCompatibilityReport | null>(null)
   const [error, setError] = useState("")
   const [busy, setBusy] = useState(false)
@@ -35,10 +41,13 @@ export function CompatibilityPersonalReview() {
       if (!element) return
       const data = new FormData(element)
       const values = Object.fromEntries(fields.map(field => [field, String(data.get(field) || "")]))
+      const k = String(data.get("kind") || "")
+      const r = String(data.get("relationship") || "")
+      if (isReviewChoice(k, r)) Object.assign(values, {kind:k, relationship:r, firstRole:String(data.get("firstRole") || "")})
       try { sessionStorage.setItem(key, JSON.stringify({ owner, at: Date.now(), values })) } catch {}
     }
-    const onInput = () => { edited = true; save() }
-    const onReset = () => { draft = null; restored = true; remove() }
+    const onInput = () => { edited = true; queueMicrotask(save) }
+    const onReset = () => { setKind("Love & Marriage"); setRelationship("Considering marriage"); setFirstRole(""); draft = null; restored = true; remove() }
     element?.addEventListener("input", onInput)
     element?.addEventListener("reset", onReset)
     const subscription = client?.auth.onAuthStateChange((event, session) => {
@@ -58,6 +67,12 @@ export function CompatibilityPersonalReview() {
       owner = nextOwner
       if (!restored && (event === "INITIAL_SESSION" || event === "SIGNED_IN")) {
         if (draft && !edited && element) {
+          const saved = draft.values
+          if (isReviewChoice(saved.kind, saved.relationship)) {
+            setKind(saved.kind)
+            setRelationship(saved.relationship)
+            setFirstRole(rolesFor(saved.relationship)?.includes(saved.firstRole) ? saved.firstRole : "")
+          }
           for (const field of fields) {
             const input = element.elements.namedItem(field)
             if (input instanceof HTMLInputElement) input.value = draft.values[field]
@@ -65,7 +80,7 @@ export function CompatibilityPersonalReview() {
         }
         restored = true
       }
-      if (event !== "SIGNED_OUT" && !changedAccount && restored) save()
+      if (event !== "SIGNED_OUT" && !changedAccount && restored && !draft) save()
     })
     return () => {
       pending.current?.abort()
@@ -86,6 +101,7 @@ export function CompatibilityPersonalReview() {
     setError("")
     const values = new FormData(event.currentTarget)
     const details = {
+      kind, relationship, firstRole: values.get("firstRole"),
       self: { name: String(values.get("firstName") || ""), dob: String(values.get("firstDob") || "") },
       other: { name: String(values.get("secondName") || ""), dob: String(values.get("secondDob") || "") },
     }
@@ -119,10 +135,18 @@ export function CompatibilityPersonalReview() {
   return <main className="min-h-screen bg-[#FAF7F0] px-3 py-8 text-[#463B3B] sm:px-6">
     <section className="mx-auto mb-8 max-w-3xl rounded-2xl border border-[#DCC9A8] bg-white p-5 sm:p-8">
       <h1 className="font-serif text-3xl text-[#64263B]">Compatibility design review</h1>
-      <p className="mt-3 leading-6">Considering marriage · Internal draft. This form generates a review without saving a comparison or using a test allowance.</p>
-      <p className="mt-2 text-sm leading-6">Sign in with your authorised review account to try a Considering marriage report.</p>
+      <p className="mt-3 leading-6">Internal draft. This form generates a review without saving a comparison or using a test allowance.</p>
+      <p className="mt-2 text-sm leading-6">Sign in with your authorised review account to try a Jeevan Sutra report.</p>
       <a href="/website/start" className="mt-3 inline-block underline underline-offset-4">Open customer sign-in</a>
       <form ref={form} onSubmit={submit} className="mt-6 space-y-5">
+        <fieldset disabled={busy} className="grid gap-4 sm:grid-cols-2">
+          <label>Category<select className="block w-full rounded-lg border p-3" name="kind" value={kind} onChange={event => { const next = event.target.value; setKind(next); setFirstRole(""); setRelationship(reviewChoices[next][0]); setReport(null) }}>
+            {Object.keys(reviewChoices).map(value => <option key={value}>{value}</option>)}</select></label>
+          <label>Relationship<select className="block w-full rounded-lg border p-3" name="relationship" value={relationship} onChange={event => { setRelationship(event.target.value); setFirstRole(""); setReport(null) }}>
+            {reviewChoices[kind].map(value => <option key={value}>{value}</option>)}</select></label>
+          {roles && <label>First person’s role<select key={relationship} required name="firstRole" value={firstRole} onChange={event => { setFirstRole(event.target.value); setReport(null) }} className="block w-full rounded-lg border p-3">
+            <option value="">Choose a role</option>{roles.map(role => <option key={role}>{role}</option>)}</select></label>}
+        </fieldset>
         <fieldset disabled={busy} className="grid gap-6 disabled:opacity-60 sm:grid-cols-2">
           <legend className="sr-only">Details for the two people</legend>
           {[{ prefix: "first", label: "First person" }, { prefix: "second", label: "Second person" }].map(person => <div key={person.prefix} className="space-y-3">
