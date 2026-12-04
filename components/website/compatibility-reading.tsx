@@ -1,3 +1,4 @@
+import { CompatibilityTrustGuidance } from "./compatibility-trust-guidance"
 import { BriefcaseBusiness, Heart, UsersRound, Sprout, Sparkles, MessageCircle, Scale } from 'lucide-react'
 import type { CustomerReading } from '@/lib/jeevansutra/compatibility-contract'
 import { compatibilityReadingCopy } from '@/lib/jeevansutra/compatibility-reading-copy'
@@ -40,6 +41,7 @@ export function CompatibilityReading({ reading, sharedSurface = false }: { readi
    <div aria-hidden="true" className="mx-auto mt-5 h-px w-20 bg-[#C5A15A]/70" />
    <p className="mt-4 text-sm leading-6 text-[#69574E]">{'relationship' in reading ? reading.relationship : reading.kind}</p>
   </header>
+  <CompatibilityTrustGuidance relationship={"relationship" in reading ? reading.relationship : reading.kind} />
   {'sections' in reading ? <><p className="mx-auto w-fit rounded-full border border-[#D7B77A]/50 bg-[#FAF4E8] px-4 py-1.5 text-[10px] tracking-wide text-[#765A37]">Draft · internal review</p><h3 className="px-2 py-2 text-center font-serif text-[clamp(1.3rem,5.3vw,1.8rem)] leading-snug text-[#64263B]">This is what your numbers say</h3></> : <p className="text-sm text-[#766b67]">Your compatibility insights</p>}
   <div className="space-y-4">{sections.map((section,i) => {
    const SectionIcon = sectionIcons[i] || Sparkles

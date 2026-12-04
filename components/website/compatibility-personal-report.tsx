@@ -1,3 +1,4 @@
+import { CompatibilityTrustGuidance } from "./compatibility-trust-guidance"
 import { GrahaContext } from "./compatibility-graha-context"
 import type { PersonalCompatibilityReport } from "@/lib/jeevansutra/compatibility-personal-report-contract"
 
@@ -165,6 +166,7 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
         <p className="mt-2 leading-7">{person.possibleMisunderstanding}</p>
       </section>)}</div>
     </section>
+    <CompatibilityTrustGuidance relationship={report.relationship} />
     {report.marriageComparison && <>
       <section className="space-y-4">
         <h2 className={heading}>Your numbers, side by side</h2>

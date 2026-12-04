@@ -71,6 +71,7 @@ const React = require('react')
 const render = require('react-dom/server').renderToStaticMarkup
 const Review = load(root + '/components/website/compatibility-personal-report.tsx').CompatibilityPersonalReport
 const sample = {self:{name:'Test Meera',dob:'12/03/1990'},other:{name:'Test Arun',dob:'05/02/1992'}}
+const SavedReading = load(root + '/components/website/compatibility-reading.tsx').CompatibilityReading
 let reviews = 0
 for (const [kind, choices] of Object.entries(reviewChoices)) {
  for (const relationship of choices) {
@@ -101,6 +102,14 @@ for (const [kind, choices] of Object.entries(reviewChoices)) {
   assert.ok(html.includes('Test Meera') && html.includes('Test Arun') && html.includes('Your compatibility conclusion'))
   assert.doesNotMatch(html,/TSIA|12\/03\/1990|05\/02\/1992|undefined/)
   if (relationship !== 'Considering marriage') assert.doesNotMatch(html,/before marriage|married life/i)
+  const stored = project(launchModule.launchPreview(
+    launchModule.launchKinds.find(k => launchOptions.launchRelationships(k).includes(relationship)),
+    sample.self, sample.other, relationship, true))
+  for (const markup of [html, render(React.createElement(SavedReading,{reading:stored,sharedSurface:true}))]) {
+   for (const label of ['What builds trust','What deserves attention','What you can do','What improvement looks like']) {
+    assert.ok(markup.includes(label), relationship + ' missing ' + label)
+   }
+  }
   reviews++
  }
 }
