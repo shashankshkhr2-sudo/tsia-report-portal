@@ -63,6 +63,57 @@ const jointMarriageThemes: Record<number, {
   }
 }
 
+// Counts describe the two grids. They do not assign authority or duties to either person.
+const repeatedDigitActions: Record<number, string> = {
+  1: "want a say before a decision is made. Taking the first step can be helpful, especially when the other person still has room to suggest a different plan.",
+  2: "notice the tone of a reply. When someone shares a worry, hearing “I can see why that bothered you” may help them feel heard before you discuss what to do.",
+  3: "enjoy talking an idea through. A suggestion can sound like a decision to the person listening. Check what you have actually agreed before acting on it.",
+  4: "like the details to be clear. Agreeing on the time, place or cost early can save a second phone call later.",
+  5: "think of another way when a plan changes. Check what the other person has already arranged before switching to the new plan.",
+  6: "show care by making a job easier for someone. A quick offer gives the other person a chance to say which help they would welcome.",
+  7: "take time to think before answering. Saying when you can come back to the conversation can make a quiet pause easier to understand.",
+  8: "show commitment by finishing what was promised. Agree who will remember the task and who will follow it up, so the same person does not have to keep asking.",
+  9: "look ahead to what a decision could lead to. You can both agree on the next step while expecting quite different things from it. Describe the result each of you has in mind.",
+}
+
+const jointQuestions: Record<string, readonly string[]> = {
+  Business: [
+    "Which promises to a customer need both of us to agree?", "If you are worried about an order, what would help me hear you out?",
+    "When does an idea become something we can quote to a customer?", "Which details must be clear before we accept an order?",
+    "Who needs to hear first if a delivery date changes?", "Which part of a busy week would you welcome help with?",
+    "How much time do we need before giving a supplier an answer?", "Who will follow up after we send a bill?",
+    "What would make this partnership worth our time a year from now?",
+  ],
+  Professional: [
+    "Which decisions can one of us make, and when should we check first?", "If you raise a concern, what reply would help you speak freely?",
+    "How will we know which suggestion to act on?", "What details do we need before fixing a date?",
+    "Who needs an update first when the plan changes?", "When would an offer of help be useful?",
+    "When should we come back to a request that needs thought?", "After this conversation, who will send the next update?",
+    "What would a good result look like for each of us?",
+  ],
+  Family: [
+    "Before saying yes to a family visit, whose plans should we check?", "When something at home worries you, how would you like me to respond?",
+    "Which idea would you like to finish explaining before we decide?", "What should we settle before inviting everyone?",
+    "If a visit changes, what would you like to know first?", "Which part of the preparations would you like help with?",
+    "Would you prefer to talk privately after everyone leaves?", "Who will remember the appointment and check what happens afterwards?",
+    "What would you like our family to make more time for?",
+  ],
+  Friendship: [
+    "How shall we choose a plan we both enjoy?", "After a rough day, would you welcome a call or a little space?",
+    "When you share an idea, do you want suggestions or someone to listen?", "What should we confirm before booking tickets?",
+    "How would you like me to tell you if I have to cancel?", "When you are busy, what small favour would actually help?",
+    "If you need time before replying, when would a check-in feel welcome?", "Who will book the outing and who will confirm with the others?",
+    "What would you enjoy doing together more often?",
+  ],
+  "Love & Marriage": [
+    "What would you like me to ask before making plans for both of us?", "What helps you feel heard when you share something personal?",
+    "How can I tell when you are thinking aloud?", "What would you like settled before we plan to meet?",
+    "If plans change at the last minute, what would help?", "What small gesture would feel welcome on a busy day?",
+    "When would you like to return to a conversation that needs thought?", "What is one small promise that matters to you?",
+    "What pace of getting to know each other feels right to you?",
+  ],
+}
+
 function ConnectionArtwork({ category }: { category: 'love' | 'business' | 'family' | 'friendship' }) {
  const right = category === 'business' || category === 'friendship'
  const lower = category === 'family' || category === 'friendship'
@@ -194,14 +245,17 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
 
       <section className={panel}>
         <h3 className="font-serif text-xl text-[#64263B]">{marriage ? "What your repeated numbers bring into the marriage reading" : "Repeated numbers in your joint grid"}</h3>
-        <p className="mt-2 leading-7">Read each theme alongside the two personal counts.
-          {marriage && "The question below it is a way to see whether it fits your experience."}</p>
+        <p className="mt-2 leading-7">The total adds the two personal grids. For example, if a digit appears twice in each grid, it appears four times together. Use the reading below to see how the theme fits your experience.</p>
         <div className="mt-5 divide-y divide-[#DCC9A8]">
           {report.marriageGrid.cells.filter(cell => cell.joint > 1)
             .sort((a, b) => b.joint - a.joint || a.digit - b.digit)
             .map(cell => {
               const theme = jointMarriageThemes[cell.digit]
               const title = !marriage && cell.digit === 6 ? "Offering practical help" : theme.title
+              const subject = cell.first === cell.second ? "You may both"
+                : cell.first > cell.second ? first.name + " may" : second.name + " may"
+              const reading = marriage ? theme.reading : subject + " " + repeatedDigitActions[cell.digit]
+              const question = marriage ? theme.question : jointQuestions[report.kind][cell.digit - 1]
               return <article key={cell.digit} className="py-4">
                 <p className="text-sm font-semibold text-[#815020]">
                   {cell.digit} · {theme.graha} · {cell.joint} times together
@@ -212,8 +266,8 @@ export function CompatibilityPersonalReport({ report }: { report: PersonalCompat
                     ? <>{first.name} brings {cell.first} and {second.name} brings {cell.second}.</>
                     : <>All {cell.joint} occurrences come from {cell.first ? first.name : second.name}’s personal grid.</>}
                 </p>
-                {marriage && <><p className="mt-3 leading-7">{theme.reading}</p>
-                <p className="mt-3 rounded-xl bg-[#F8F1E2] p-3 leading-7">{theme.question}</p></>}
+                <p className="mt-3 leading-7">{reading}</p>
+                <p className="mt-3 rounded-xl bg-[#F8F1E2] p-3 leading-7">{question}</p>
               </article>
             })}
         </div>

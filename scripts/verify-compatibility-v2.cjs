@@ -88,6 +88,13 @@ for (const [kind, choices] of Object.entries(reviewChoices)) {
    assert.equal(card.firstPerspective,reverse.marriageComparison.characteristics[i].secondPerspective)
    assert.equal(card.secondPerspective,reverse.marriageComparison.characteristics[i].firstPerspective)
   }
+  const gridHtml = render(React.createElement(Review,{report})).split('Which lines do you complete?')[0]
+  const items = [...gridHtml.matchAll(/<article class="py-4">([\s\S]*?)<\/article>/g)]
+  assert.equal(items.length,report.marriageGrid.cells.filter(cell => cell.joint > 1).length)
+  for (const [,item] of items) {
+   assert.match(item, /class="mt-3 leading-7">[^<]{35,}</)
+   assert.match(item, /class="mt-3 rounded-xl[^"]*">[^<]+\?<\/p>/)
+  }
   if (roles) assert.throws(() => buildRelationshipReview(details,'Unknown'))
   if (relationship === 'Considering marriage') assert.deepEqual(report,buildPersonalMarriageReview(details).report)
   const html = render(React.createElement(Review,{report}))
